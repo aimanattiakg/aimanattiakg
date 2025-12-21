@@ -9,12 +9,12 @@ import { Badge } from '../components/ui/badge';
 import { Input } from '../components/ui/input';
 import { toast } from 'sonner';
 import { Navbar } from '../components/Navbar';
-import { Ticket, Clock, Trophy, User, ArrowLeft, Minus, Plus, Sparkles } from 'lucide-react';
+import { Ticket, Clock, Trophy, User, ArrowLeft, Minus, Plus, Sparkles, TrendingUp } from 'lucide-react';
 
 export const AuctionDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, commissionInfo } = useAuth();
   
   const [auction, setAuction] = useState(null);
   const [tickets, setTickets] = useState([]);
