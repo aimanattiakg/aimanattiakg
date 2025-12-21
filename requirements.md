@@ -13,6 +13,15 @@ Jeder, der etwas verkaufen möchte, soll seinen Artikel in der App veröffentlic
 - ✅ Automatische Guthaben-Abzug beim Loskauf
 - ✅ Gewinner-Ziehung (nur durch Ersteller möglich)
 - ✅ Guthaben aufladen (Demo-Modus)
+- ✅ **10% Plattform-Provision** pro verkauftem Los
+- ✅ Einnahmen-Tracking für Verkäufer
+- ✅ Einnahmen auszahlen (zu Guthaben übertragen)
+
+### Provisions-System
+- Lospreis: 1€
+- Verkäufer erhält: 0.90€ (90%)
+- Plattform erhält: 0.10€ (10%)
+- Einnahmen können vom Verkäufer zu seinem Guthaben übertragen werden
 
 ### Frontend (React + Tailwind + Shadcn/UI)
 - ✅ Landing Page mit Hero-Sektion
@@ -21,15 +30,16 @@ Jeder, der etwas verkaufen möchte, soll seinen Artikel in der App veröffentlic
 - ✅ Auktion-Detailseite mit Countdown
 - ✅ Loskauf-Funktion
 - ✅ Teilnehmer-Liste mit allen Losnummern
-- ✅ Dashboard mit Statistiken
+- ✅ Dashboard mit Statistiken & Einnahmen
 - ✅ Meine Auktionen & Meine Lose
-- ✅ Guthaben-Aufladung
+- ✅ Guthaben-Aufladung & Einnahmen-Auszahlung
 
 ## API-Endpunkte
 - `POST /api/auth/register` - Registrierung
 - `POST /api/auth/login` - Anmeldung
 - `GET /api/auth/me` - Benutzer-Profil
 - `POST /api/balance/topup` - Guthaben aufladen
+- `POST /api/balance/withdraw` - Einnahmen auszahlen
 - `GET /api/auctions` - Alle Auktionen
 - `POST /api/auctions` - Auktion erstellen
 - `GET /api/auctions/{id}` - Auktion-Details
@@ -37,10 +47,12 @@ Jeder, der etwas verkaufen möchte, soll seinen Artikel in der App veröffentlic
 - `POST /api/auctions/{id}/draw-winner` - Gewinner ziehen
 - `POST /api/tickets/purchase` - Lose kaufen
 - `GET /api/tickets/my` - Meine Lose
+- `GET /api/platform/commission` - Provisions-Info
+- `GET /api/platform/stats` - Plattform-Statistiken
 
 ## Nächste Schritte
 1. **Echte Zahlungsintegration** (Stripe/PayPal) statt Demo-Modus
 2. **E-Mail-Benachrichtigungen** bei Gewinn
 3. **Bilder-Upload** statt URL-Eingabe
 4. **Automatische Gewinner-Ziehung** zum Enddatum
-5. **Admin-Dashboard** für Moderation
+5. **Admin-Dashboard** für Moderation & Plattform-Einnahmen
