@@ -253,7 +253,7 @@ export const DashboardPage = () => {
           </Card>
 
           {/* My Auctions */}
-          <Card className="lg:col-span-2">
+          <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="flex items-center gap-2">
                 <Gavel className="w-5 h-5" />
