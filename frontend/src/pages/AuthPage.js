@@ -23,7 +23,7 @@ export const AuthPage = () => {
     try {
       await login(loginData.email, loginData.password);
       toast.success('Willkommen zurück!');
-      navigate('/');
+      navigate('/dashboard');
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Anmeldung fehlgeschlagen');
     } finally {
@@ -37,7 +37,7 @@ export const AuthPage = () => {
     try {
       await register(registerData.email, registerData.password, registerData.name);
       toast.success('Konto erstellt! Du hast 10€ Startguthaben erhalten.');
-      navigate('/');
+      navigate('/dashboard');
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Registrierung fehlgeschlagen');
     } finally {
