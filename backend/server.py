@@ -443,6 +443,29 @@ async def root():
 async def health():
     return {"status": "healthy"}
 
+@api_router.get("/platform/stats", response_model=PlatformStatsResponse)
+async def get_platform_stats():
+    """Plattform-Statistiken (öffentlich)"""
+    stats = await db.platform_stats.find_one({"type": "earnings"}, {"_id": 0})
+    total_auctions = await db.auctions.count_documents({})
+    
+    return PlatformStatsResponse(
+        total_earnings=stats.get("total", 0) if stats else 0,
+        total_auctions=total_auctions,
+        total_tickets_sold=stats.get("tickets_sold", 0) if stats else 0
+    )
+
+@api_router.get("/platform/commission")
+async def get_commission_info():
+    """Provisions-Information"""
+    return {
+        "commission_rate": PLATFORM_COMMISSION_RATE,
+        "commission_percentage": f"{int(PLATFORM_COMMISSION_RATE * 100)}%",
+        "ticket_price": TICKET_PRICE,
+        "creator_earnings_per_ticket": TICKET_PRICE * (1 - PLATFORM_COMMISSION_RATE),
+        "platform_earnings_per_ticket": TICKET_PRICE * PLATFORM_COMMISSION_RATE
+    }
+
 # Include the router
 app.include_router(api_router)
 
