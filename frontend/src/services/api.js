@@ -33,4 +33,7 @@ export const api = {
   // Balance
   topupBalance: (amount) => 
     axios.post(`${API}/balance/topup`, { amount }),
+  
+  withdrawEarnings: (amount) => 
+    axios.post(`${API}/balance/withdraw`, { amount }),
 };
