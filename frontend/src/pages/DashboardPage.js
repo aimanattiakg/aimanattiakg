@@ -26,7 +26,7 @@ export const DashboardPage = () => {
       return;
     }
     fetchData();
-  }, [user, navigate]);
+  }, [user]);
 
   const fetchData = async () => {
     try {
