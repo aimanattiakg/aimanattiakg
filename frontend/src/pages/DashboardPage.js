@@ -8,17 +8,19 @@ import { Badge } from '../components/ui/badge';
 import { Input } from '../components/ui/input';
 import { toast } from 'sonner';
 import { Navbar } from '../components/Navbar';
-import { Ticket, Trophy, Wallet, Plus, ArrowRight, Gavel, CreditCard } from 'lucide-react';
+import { Ticket, Trophy, Wallet, Plus, ArrowRight, Gavel, CreditCard, TrendingUp, Banknote } from 'lucide-react';
 
 export const DashboardPage = () => {
   const navigate = useNavigate();
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, commissionInfo } = useAuth();
   
   const [myAuctions, setMyAuctions] = useState([]);
   const [myTickets, setMyTickets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [topupAmount, setTopupAmount] = useState('10');
   const [topupLoading, setTopupLoading] = useState(false);
+  const [withdrawAmount, setWithdrawAmount] = useState('');
+  const [withdrawLoading, setWithdrawLoading] = useState(false);
 
   useEffect(() => {
     if (!user) {
@@ -62,6 +64,32 @@ export const DashboardPage = () => {
       setTopupLoading(false);
     }
   };
+
+  const handleWithdraw = async () => {
+    const amount = parseFloat(withdrawAmount);
+    if (isNaN(amount) || amount <= 0) {
+      toast.error('Ungültiger Betrag');
+      return;
+    }
+    if (amount > (user?.earnings || 0)) {
+      toast.error('Nicht genug Einnahmen');
+      return;
+    }
+
+    setWithdrawLoading(true);
+    try {
+      await api.withdrawEarnings(amount);
+      await refreshUser();
+      toast.success(`${amount}€ zu Guthaben übertragen!`);
+      setWithdrawAmount('');
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Auszahlung fehlgeschlagen');
+    } finally {
+      setWithdrawLoading(false);
+    }
+  };
+
+  const totalAuctionEarnings = myAuctions.reduce((sum, a) => sum + (a.earnings || 0), 0);
 
   const wonTickets = myTickets.filter(t => t.is_winner);
   const activeAuctions = myAuctions.filter(a => a.status === 'active');
