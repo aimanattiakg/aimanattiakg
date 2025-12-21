@@ -266,6 +266,7 @@ async def create_auction(data: AuctionCreate, user = Depends(get_current_user)):
         "creator_name": user["name"],
         "status": "active",
         "total_tickets": 0,
+        "earnings": 0.0,  # Einnahmen für den Ersteller
         "winner_ticket": None,
         "winner_name": None
     }
@@ -368,13 +369,32 @@ async def purchase_tickets(data: TicketPurchase, user = Depends(get_current_user
         raise HTTPException(status_code=400, detail="Auktion ist beendet")
     
     # Check balance (1€ per ticket)
-    cost = data.quantity * 1.0
+    cost = data.quantity * TICKET_PRICE
     if user.get("balance", 0) < cost:
         raise HTTPException(status_code=400, detail="Nicht genug Guthaben")
     
-    # Deduct balance
+    # Calculate commission split
+    creator_share_per_ticket = TICKET_PRICE * (1 - PLATFORM_COMMISSION_RATE)  # 0.90€
+    platform_share_per_ticket = TICKET_PRICE * PLATFORM_COMMISSION_RATE  # 0.10€
+    total_creator_earnings = data.quantity * creator_share_per_ticket
+    total_platform_earnings = data.quantity * platform_share_per_ticket
+    
+    # Deduct balance from buyer
     new_balance = user.get("balance", 0) - cost
     await db.users.update_one({"id": user["id"]}, {"$set": {"balance": new_balance}})
+    
+    # Add earnings to creator
+    await db.users.update_one(
+        {"id": auction["creator_id"]},
+        {"$inc": {"earnings": total_creator_earnings}}
+    )
+    
+    # Record platform earnings
+    await db.platform_stats.update_one(
+        {"type": "earnings"},
+        {"$inc": {"total": total_platform_earnings, "tickets_sold": data.quantity}},
+        upsert=True
+    )
     
     # Create tickets
     tickets = []
@@ -393,10 +413,10 @@ async def purchase_tickets(data: TicketPurchase, user = Depends(get_current_user
         await db.tickets.insert_one(ticket_doc)
         tickets.append(TicketResponse(**{k: v for k, v in ticket_doc.items() if k != "_id"}))
     
-    # Update auction ticket count
+    # Update auction ticket count and earnings
     await db.auctions.update_one(
         {"id": data.auction_id},
-        {"$inc": {"total_tickets": data.quantity}}
+        {"$inc": {"total_tickets": data.quantity, "earnings": total_creator_earnings}}
     )
     
     return tickets
