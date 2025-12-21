@@ -157,6 +157,7 @@ async def register(data: UserCreate):
         "password": hash_password(data.password),
         "name": data.name,
         "balance": 10.0,  # Start with 10€ demo balance
+        "earnings": 0.0,  # Einnahmen aus Auktionen
         "created_at": datetime.now(timezone.utc).isoformat()
     }
     await db.users.insert_one(user_doc)
@@ -167,6 +168,7 @@ async def register(data: UserCreate):
         email=data.email,
         name=data.name,
         balance=10.0,
+        earnings=0.0,
         created_at=user_doc["created_at"]
     )
     return TokenResponse(access_token=token, user=user_response)
@@ -183,6 +185,7 @@ async def login(data: UserLogin):
         email=user["email"],
         name=user["name"],
         balance=user.get("balance", 0),
+        earnings=user.get("earnings", 0),
         created_at=user["created_at"]
     )
     return TokenResponse(access_token=token, user=user_response)
@@ -194,6 +197,7 @@ async def get_me(user = Depends(get_current_user)):
         email=user["email"],
         name=user["name"],
         balance=user.get("balance", 0),
+        earnings=user.get("earnings", 0),
         created_at=user["created_at"]
     )
 
@@ -213,6 +217,34 @@ async def topup_balance(data: BalanceTopUp, user = Depends(get_current_user)):
         email=user["email"],
         name=user["name"],
         balance=new_balance,
+        earnings=user.get("earnings", 0),
+        created_at=user["created_at"]
+    )
+
+@api_router.post("/balance/withdraw", response_model=UserResponse)
+async def withdraw_earnings(data: WithdrawRequest, user = Depends(get_current_user)):
+    """Auszahlung der Einnahmen (Demo-Modus)"""
+    if data.amount <= 0:
+        raise HTTPException(status_code=400, detail="Betrag muss positiv sein")
+    
+    current_earnings = user.get("earnings", 0)
+    if data.amount > current_earnings:
+        raise HTTPException(status_code=400, detail="Nicht genug Einnahmen zum Auszahlen")
+    
+    new_earnings = current_earnings - data.amount
+    new_balance = user.get("balance", 0) + data.amount  # Transfer zu Guthaben
+    
+    await db.users.update_one(
+        {"id": user["id"]}, 
+        {"$set": {"earnings": new_earnings, "balance": new_balance}}
+    )
+    
+    return UserResponse(
+        id=user["id"],
+        email=user["email"],
+        name=user["name"],
+        balance=new_balance,
+        earnings=new_earnings,
         created_at=user["created_at"]
     )
 
