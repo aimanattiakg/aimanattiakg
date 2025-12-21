@@ -18,8 +18,10 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(localStorage.getItem('token'));
   const [loading, setLoading] = useState(true);
+  const [commissionInfo, setCommissionInfo] = useState(null);
 
   useEffect(() => {
+    fetchCommissionInfo();
     if (token) {
       axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
       fetchUser();
@@ -27,6 +29,15 @@ export const AuthProvider = ({ children }) => {
       setLoading(false);
     }
   }, [token]);
+
+  const fetchCommissionInfo = async () => {
+    try {
+      const response = await axios.get(`${API}/platform/commission`);
+      setCommissionInfo(response.data);
+    } catch (error) {
+      console.error('Failed to fetch commission info:', error);
+    }
+  };
 
   const fetchUser = async () => {
     try {
@@ -86,7 +97,7 @@ export const AuthProvider = ({ children }) => {
   }
 
   return (
-    <AuthContext.Provider value={{ user, token, login, register, logout, loading, refreshUser }}>
+    <AuthContext.Provider value={{ user, token, login, register, logout, loading, refreshUser, commissionInfo }}>
       {children}
     </AuthContext.Provider>
   );
