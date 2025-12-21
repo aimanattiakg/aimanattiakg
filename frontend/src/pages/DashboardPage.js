@@ -108,12 +108,22 @@ export const DashboardPage = () => {
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
           <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white border-0">
             <CardContent className="p-6">
               <Wallet className="w-8 h-8 mb-3 opacity-80" />
               <div className="text-3xl font-mono font-bold">{user.balance.toFixed(2)}€</div>
               <div className="text-blue-100">Guthaben</div>
+            </CardContent>
+          </Card>
+          
+          <Card className={(user.earnings || 0) > 0 ? "bg-gradient-to-br from-amber-500 to-orange-500 text-white border-0" : ""}>
+            <CardContent className="p-6">
+              <TrendingUp className={`w-8 h-8 mb-3 ${(user.earnings || 0) > 0 ? 'text-white opacity-80' : 'text-amber-500'}`} />
+              <div className={`text-3xl font-mono font-bold ${(user.earnings || 0) > 0 ? '' : 'text-slate-900'}`}>
+                {(user.earnings || 0).toFixed(2)}€
+              </div>
+              <div className={(user.earnings || 0) > 0 ? 'text-amber-100' : 'text-slate-500'}>Einnahmen</div>
             </CardContent>
           </Card>
           
