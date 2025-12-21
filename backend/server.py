@@ -27,6 +27,10 @@ SECRET_KEY = os.environ.get('JWT_SECRET', 'supersecretkey1eurowunder2025')
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_HOURS = 24
 
+# Platform Commission (10%)
+PLATFORM_COMMISSION_RATE = 0.10
+TICKET_PRICE = 1.0
+
 security = HTTPBearer()
 
 # Create the main app
@@ -51,6 +55,7 @@ class UserResponse(BaseModel):
     email: str
     name: str
     balance: float = 0.0
+    earnings: float = 0.0  # Einnahmen aus Auktionen
     created_at: str
 
 class TokenResponse(BaseModel):
@@ -76,6 +81,7 @@ class AuctionResponse(BaseModel):
     creator_name: str
     status: str  # active, ended, winner_selected
     total_tickets: int = 0
+    earnings: float = 0.0  # Einnahmen für den Ersteller (nach Provision)
     winner_ticket: Optional[str] = None
     winner_name: Optional[str] = None
 
@@ -96,6 +102,14 @@ class TicketResponse(BaseModel):
 
 class BalanceTopUp(BaseModel):
     amount: float
+
+class WithdrawRequest(BaseModel):
+    amount: float
+
+class PlatformStatsResponse(BaseModel):
+    total_earnings: float
+    total_auctions: int
+    total_tickets_sold: int
 
 # ============ HELPERS ============
 
