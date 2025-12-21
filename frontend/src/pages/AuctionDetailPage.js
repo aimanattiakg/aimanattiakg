@@ -215,6 +215,28 @@ export const AuctionDetailPage = () => {
               </Card>
             </div>
 
+            {/* Creator Earnings Info */}
+            {isCreator && (
+              <Card className="bg-amber-50 border-amber-200">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <TrendingUp className="w-6 h-6 text-amber-600" />
+                    <div>
+                      <p className="font-semibold text-slate-900">Deine Einnahmen</p>
+                      <p className="text-2xl font-mono font-bold text-amber-600">
+                        {(auction.earnings || 0).toFixed(2)}€
+                      </p>
+                    </div>
+                  </div>
+                  {commissionInfo && (
+                    <p className="text-xs text-slate-500 mt-2">
+                      {commissionInfo.creator_earnings_per_ticket.toFixed(2)}€ pro Los ({commissionInfo.commission_percentage} Plattformgebühr)
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+
             {/* Purchase Section */}
             {canPurchase && (
               <Card className="border-2 border-orange-200 bg-orange-50">
