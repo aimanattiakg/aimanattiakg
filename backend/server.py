@@ -1,15 +1,18 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from typing import List, Optional
 import uuid
-from datetime import datetime, timezone
-
+from datetime import datetime, timezone, timedelta
+import jwt
+import bcrypt
+import random
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,54 +22,362 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
-app = FastAPI()
+# JWT Config
+SECRET_KEY = os.environ.get('JWT_SECRET', 'supersecretkey1eurowunder2025')
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_HOURS = 24
+
+security = HTTPBearer()
+
+# Create the main app
+app = FastAPI(title="1EuroWunder API")
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# ============ MODELS ============
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str
+    name: str
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+class UserResponse(BaseModel):
+    id: str
+    email: str
+    name: str
+    balance: float = 0.0
+    created_at: str
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserResponse
+
+class AuctionCreate(BaseModel):
+    title: str
+    description: str
+    image_url: Optional[str] = None
+    end_date: str  # ISO format
+
+class AuctionResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    title: str
+    description: str
+    image_url: Optional[str] = None
+    end_date: str
+    created_at: str
+    creator_id: str
+    creator_name: str
+    status: str  # active, ended, winner_selected
+    total_tickets: int = 0
+    winner_ticket: Optional[str] = None
+    winner_name: Optional[str] = None
+
+class TicketPurchase(BaseModel):
+    auction_id: str
+    quantity: int = 1
+
+class TicketResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    number: str
+    auction_id: str
+    auction_title: str
+    user_id: str
+    user_name: str
+    purchased_at: str
+    is_winner: bool = False
+
+class BalanceTopUp(BaseModel):
+    amount: float
+
+# ============ HELPERS ============
+
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+
+def verify_password(password: str, hashed: str) -> bool:
+    return bcrypt.checkpw(password.encode('utf-8'), hashed.encode('utf-8'))
+
+def create_access_token(user_id: str) -> str:
+    expire = datetime.now(timezone.utc) + timedelta(hours=ACCESS_TOKEN_EXPIRE_HOURS)
+    payload = {"sub": user_id, "exp": expire}
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    try:
+        payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
+        user_id = payload.get("sub")
+        if not user_id:
+            raise HTTPException(status_code=401, detail="Ungültiger Token")
+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
+        if not user:
+            raise HTTPException(status_code=401, detail="Benutzer nicht gefunden")
+        return user
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token abgelaufen")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Ungültiger Token")
+
+def generate_ticket_number() -> str:
+    return f"{random.randint(100000, 999999)}"
+
+# ============ AUTH ROUTES ============
+
+@api_router.post("/auth/register", response_model=TokenResponse)
+async def register(data: UserCreate):
+    existing = await db.users.find_one({"email": data.email})
+    if existing:
+        raise HTTPException(status_code=400, detail="E-Mail bereits registriert")
     
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    user_id = str(uuid.uuid4())
+    user_doc = {
+        "id": user_id,
+        "email": data.email,
+        "password": hash_password(data.password),
+        "name": data.name,
+        "balance": 10.0,  # Start with 10€ demo balance
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.users.insert_one(user_doc)
+    
+    token = create_access_token(user_id)
+    user_response = UserResponse(
+        id=user_id,
+        email=data.email,
+        name=data.name,
+        balance=10.0,
+        created_at=user_doc["created_at"]
+    )
+    return TokenResponse(access_token=token, user=user_response)
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+@api_router.post("/auth/login", response_model=TokenResponse)
+async def login(data: UserLogin):
+    user = await db.users.find_one({"email": data.email}, {"_id": 0})
+    if not user or not verify_password(data.password, user["password"]):
+        raise HTTPException(status_code=401, detail="Ungültige Anmeldedaten")
+    
+    token = create_access_token(user["id"])
+    user_response = UserResponse(
+        id=user["id"],
+        email=user["email"],
+        name=user["name"],
+        balance=user.get("balance", 0),
+        created_at=user["created_at"]
+    )
+    return TokenResponse(access_token=token, user=user_response)
 
-# Add your routes to the router instead of directly to app
+@api_router.get("/auth/me", response_model=UserResponse)
+async def get_me(user = Depends(get_current_user)):
+    return UserResponse(
+        id=user["id"],
+        email=user["email"],
+        name=user["name"],
+        balance=user.get("balance", 0),
+        created_at=user["created_at"]
+    )
+
+# ============ BALANCE ROUTES ============
+
+@api_router.post("/balance/topup", response_model=UserResponse)
+async def topup_balance(data: BalanceTopUp, user = Depends(get_current_user)):
+    """Mock payment - adds balance to user account"""
+    if data.amount <= 0:
+        raise HTTPException(status_code=400, detail="Betrag muss positiv sein")
+    
+    new_balance = user.get("balance", 0) + data.amount
+    await db.users.update_one({"id": user["id"]}, {"$set": {"balance": new_balance}})
+    
+    return UserResponse(
+        id=user["id"],
+        email=user["email"],
+        name=user["name"],
+        balance=new_balance,
+        created_at=user["created_at"]
+    )
+
+# ============ AUCTION ROUTES ============
+
+@api_router.post("/auctions", response_model=AuctionResponse)
+async def create_auction(data: AuctionCreate, user = Depends(get_current_user)):
+    auction_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc).isoformat()
+    
+    auction_doc = {
+        "id": auction_id,
+        "title": data.title,
+        "description": data.description,
+        "image_url": data.image_url or "https://images.unsplash.com/photo-1760108232787-40ec40f9a706?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "end_date": data.end_date,
+        "created_at": now,
+        "creator_id": user["id"],
+        "creator_name": user["name"],
+        "status": "active",
+        "total_tickets": 0,
+        "winner_ticket": None,
+        "winner_name": None
+    }
+    await db.auctions.insert_one(auction_doc)
+    
+    return AuctionResponse(**{k: v for k, v in auction_doc.items() if k != "_id"})
+
+@api_router.get("/auctions", response_model=List[AuctionResponse])
+async def get_auctions(status: Optional[str] = None):
+    query = {}
+    if status:
+        query["status"] = status
+    
+    auctions = await db.auctions.find(query, {"_id": 0}).sort("created_at", -1).to_list(100)
+    
+    # Check and update expired auctions
+    now = datetime.now(timezone.utc)
+    for auction in auctions:
+        if auction["status"] == "active":
+            end_date = datetime.fromisoformat(auction["end_date"].replace("Z", "+00:00"))
+            if now > end_date:
+                auction["status"] = "ended"
+                await db.auctions.update_one({"id": auction["id"]}, {"$set": {"status": "ended"}})
+    
+    return [AuctionResponse(**a) for a in auctions]
+
+@api_router.get("/auctions/{auction_id}", response_model=AuctionResponse)
+async def get_auction(auction_id: str):
+    auction = await db.auctions.find_one({"id": auction_id}, {"_id": 0})
+    if not auction:
+        raise HTTPException(status_code=404, detail="Auktion nicht gefunden")
+    
+    # Check if ended
+    now = datetime.now(timezone.utc)
+    end_date = datetime.fromisoformat(auction["end_date"].replace("Z", "+00:00"))
+    if auction["status"] == "active" and now > end_date:
+        auction["status"] = "ended"
+        await db.auctions.update_one({"id": auction_id}, {"$set": {"status": "ended"}})
+    
+    return AuctionResponse(**auction)
+
+@api_router.get("/auctions/{auction_id}/tickets", response_model=List[TicketResponse])
+async def get_auction_tickets(auction_id: str):
+    tickets = await db.tickets.find({"auction_id": auction_id}, {"_id": 0}).to_list(1000)
+    return [TicketResponse(**t) for t in tickets]
+
+@api_router.post("/auctions/{auction_id}/draw-winner", response_model=AuctionResponse)
+async def draw_winner(auction_id: str, user = Depends(get_current_user)):
+    auction = await db.auctions.find_one({"id": auction_id}, {"_id": 0})
+    if not auction:
+        raise HTTPException(status_code=404, detail="Auktion nicht gefunden")
+    
+    if auction["creator_id"] != user["id"]:
+        raise HTTPException(status_code=403, detail="Nur der Ersteller kann den Gewinner ziehen")
+    
+    if auction["status"] == "winner_selected":
+        raise HTTPException(status_code=400, detail="Gewinner bereits ausgewählt")
+    
+    tickets = await db.tickets.find({"auction_id": auction_id}, {"_id": 0}).to_list(1000)
+    if not tickets:
+        raise HTTPException(status_code=400, detail="Keine Tickets verkauft")
+    
+    # Random winner
+    winner_ticket = random.choice(tickets)
+    
+    # Update auction
+    await db.auctions.update_one(
+        {"id": auction_id},
+        {"$set": {
+            "status": "winner_selected",
+            "winner_ticket": winner_ticket["number"],
+            "winner_name": winner_ticket["user_name"]
+        }}
+    )
+    
+    # Mark winning ticket
+    await db.tickets.update_one({"id": winner_ticket["id"]}, {"$set": {"is_winner": True}})
+    
+    auction["status"] = "winner_selected"
+    auction["winner_ticket"] = winner_ticket["number"]
+    auction["winner_name"] = winner_ticket["user_name"]
+    
+    return AuctionResponse(**auction)
+
+# ============ TICKET ROUTES ============
+
+@api_router.post("/tickets/purchase", response_model=List[TicketResponse])
+async def purchase_tickets(data: TicketPurchase, user = Depends(get_current_user)):
+    auction = await db.auctions.find_one({"id": data.auction_id}, {"_id": 0})
+    if not auction:
+        raise HTTPException(status_code=404, detail="Auktion nicht gefunden")
+    
+    if auction["status"] != "active":
+        raise HTTPException(status_code=400, detail="Auktion ist nicht mehr aktiv")
+    
+    # Check end date
+    now = datetime.now(timezone.utc)
+    end_date = datetime.fromisoformat(auction["end_date"].replace("Z", "+00:00"))
+    if now > end_date:
+        raise HTTPException(status_code=400, detail="Auktion ist beendet")
+    
+    # Check balance (1€ per ticket)
+    cost = data.quantity * 1.0
+    if user.get("balance", 0) < cost:
+        raise HTTPException(status_code=400, detail="Nicht genug Guthaben")
+    
+    # Deduct balance
+    new_balance = user.get("balance", 0) - cost
+    await db.users.update_one({"id": user["id"]}, {"$set": {"balance": new_balance}})
+    
+    # Create tickets
+    tickets = []
+    for _ in range(data.quantity):
+        ticket_id = str(uuid.uuid4())
+        ticket_doc = {
+            "id": ticket_id,
+            "number": generate_ticket_number(),
+            "auction_id": data.auction_id,
+            "auction_title": auction["title"],
+            "user_id": user["id"],
+            "user_name": user["name"],
+            "purchased_at": now.isoformat(),
+            "is_winner": False
+        }
+        await db.tickets.insert_one(ticket_doc)
+        tickets.append(TicketResponse(**{k: v for k, v in ticket_doc.items() if k != "_id"}))
+    
+    # Update auction ticket count
+    await db.auctions.update_one(
+        {"id": data.auction_id},
+        {"$inc": {"total_tickets": data.quantity}}
+    )
+    
+    return tickets
+
+@api_router.get("/tickets/my", response_model=List[TicketResponse])
+async def get_my_tickets(user = Depends(get_current_user)):
+    tickets = await db.tickets.find({"user_id": user["id"]}, {"_id": 0}).to_list(1000)
+    return [TicketResponse(**t) for t in tickets]
+
+# ============ MY AUCTIONS ============
+
+@api_router.get("/auctions/my/created", response_model=List[AuctionResponse])
+async def get_my_auctions(user = Depends(get_current_user)):
+    auctions = await db.auctions.find({"creator_id": user["id"]}, {"_id": 0}).to_list(100)
+    return [AuctionResponse(**a) for a in auctions]
+
+# ============ ROOT ============
+
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "1EuroWunder API - Willkommen!"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+@api_router.get("/health")
+async def health():
+    return {"status": "healthy"}
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
-
-# Include the router in the main app
+# Include the router
 app.include_router(api_router)
 
 app.add_middleware(
