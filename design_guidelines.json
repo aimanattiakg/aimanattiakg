@@ -1,0 +1,144 @@
+{
+  "brand_identity": {
+    "name": "1EuroWunder",
+    "core_values": ["Transparency", "Excitement", "Simplicity"],
+    "emotional_tone": "Trustworthy but Thrilling",
+    "visual_archetype": "Swiss High-Contrast with Electric Accents"
+  },
+  "typography": {
+    "font_family": {
+      "headings": "Outfit, sans-serif",
+      "body": "Plus Jakarta Sans, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "weights": {
+      "headings": "600, 700",
+      "body": "400, 500",
+      "mono": "500"
+    },
+    "usage_rules": [
+      "Use 'Outfit' for all Headings (h1-h4). Tracking tight (-0.02em).",
+      "Use 'Plus Jakarta Sans' for body text, labels, and UI elements.",
+      "Use 'JetBrains Mono' EXCLUSIVELY for Ticket Numbers, Prices, and Countdowns.",
+      "Avoid 'Inter' to prevent the generic SaaS look."
+    ],
+    "installation": "Import from Google Fonts in index.css: @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap');"
+  },
+  "colors": {
+    "palette": {
+      "primary": {
+        "name": "Electric Blue",
+        "hex": "#2563eb",
+        "tailwind": "bg-blue-600",
+        "usage": "Primary Brand Identity, Links, Trust Indicators"
+      },
+      "action": {
+        "name": "Vibrant Orange",
+        "hex": "#f97316",
+        "tailwind": "bg-orange-500",
+        "usage": "Buy Ticket Buttons, High Urgency CTAs"
+      },
+      "success": {
+        "name": "Winning Green",
+        "hex": "#10b981",
+        "tailwind": "bg-emerald-500",
+        "usage": "Winner Announcements, Active Status"
+      },
+      "background": {
+        "light": "#ffffff",
+        "subtle": "#f8fafc",
+        "dark": "#0f172a"
+      },
+      "text": {
+        "primary": "#0f172a",
+        "secondary": "#475569",
+        "muted": "#94a3b8"
+      }
+    },
+    "gradients": {
+      "hero_overlay": "linear-gradient(180deg, rgba(255,255,255,0) 0%, #ffffff 100%)",
+      "ticket_shine": "linear-gradient(45deg, transparent 25%, rgba(255,255,255,0.5) 50%, transparent 75%)"
+    }
+  },
+  "layout": {
+    "grid_system": {
+      "marketing": "Bento Grid (Mode A) - Asymmetric 12-col grid for landing page.",
+      "dashboard": "Control Room Grid (Mode B) - Dense 4-col grid for user dashboard.",
+      "auction_list": "Responsive Card Grid: grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+    },
+    "spacing": {
+      "container_padding": "p-6 md:p-12 lg:p-24",
+      "element_gap": "gap-4 md:gap-8",
+      "section_spacing": "py-20"
+    },
+    "containers": {
+      "max_width": "max-w-7xl mx-auto",
+      "card_style": "bg-white border border-slate-200 shadow-sm hover:shadow-md transition-all duration-300"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-blue-600 text-white hover:bg-blue-700 rounded-full px-8 py-3 font-semibold shadow-lg hover:shadow-blue-500/20 transition-all",
+      "action": "bg-orange-500 text-white hover:bg-orange-600 rounded-full px-8 py-3 font-bold shadow-lg hover:shadow-orange-500/20 hover:scale-105 transition-all",
+      "secondary": "bg-white text-slate-900 border border-slate-200 hover:bg-slate-50 rounded-full px-6 py-2 font-medium"
+    },
+    "cards": {
+      "auction_card": "relative overflow-hidden bg-white rounded-2xl border border-slate-200 group hover:border-blue-200 transition-colors",
+      "ticket_stub": "bg-slate-50 border-2 border-dashed border-slate-300 rounded-lg p-4 font-mono text-center relative"
+    },
+    "inputs": {
+      "style": "h-12 rounded-lg border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all bg-slate-50 focus:bg-white"
+    },
+    "visual_enhancers": {
+      "glassmorphism": "backdrop-blur-xl bg-white/70 border border-white/20 shadow-xl",
+      "perforated_edge": "Use CSS mask-image to create 'ticket rip' effects on auction cards."
+    }
+  },
+  "assets": {
+    "images": [
+      {
+        "category": "hero_winner",
+        "url": "https://images.unsplash.com/photo-1701943896527-334158c81021?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "description": "Happy man holding a package, representing a winner.",
+        "usage": "Landing Page Hero Section"
+      },
+      {
+        "category": "product_placeholder",
+        "url": "https://images.unsplash.com/photo-1760108232787-40ec40f9a706?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "description": "Minimalist beige 3D cube podium.",
+        "usage": "Default background for auctions without images"
+      }
+    ],
+    "icons": "Use 'lucide-react' for all UI icons. Use 'Ticket', 'Gavel', 'Trophy', 'Clock' icons heavily."
+  },
+  "motion": {
+    "library": "framer-motion",
+    "rules": [
+      "Hover: scale-105 for action buttons.",
+      "Entrance: Staggered fade-in-up for auction lists.",
+      "Micro-interaction: Ticket numbers should 'flip' or 'pulse' when selected.",
+      "Transition: transition-all duration-300 ease-out"
+    ]
+  },
+  "accessibility": {
+    "contrast": "Ensure text is Slate-900 on White, or White on Blue-600/Orange-500.",
+    "focus_states": "Visible ring-2 ring-offset-2 ring-blue-500 on all interactive elements.",
+    "reduced_motion": "Respect prefers-reduced-motion media query."
+  },
+  "instructions_to_main_agent": [
+    "1. INSTALL FONTS FIRST: Add the Google Fonts import to index.css immediately.",
+    "2. SETUP TAILWIND: Extend the theme with the 'Electric Blue' and 'Vibrant Orange' colors.",
+    "3. CREATE LAYOUTS: Build the 'Bento Grid' for the landing page and 'Control Room' for the dashboard.",
+    "4. CUSTOMIZE SHADCN: Override default radii to 'rounded-2xl' for cards and 'rounded-full' for buttons.",
+    "5. TICKET UI: Create a dedicated 'Ticket' component that looks like a physical raffle ticket (dashed lines, monospace font).",
+    "6. LANGUAGE: Ensure all visible UI text is in German as per requirements (e.g., 'Jetzt teilnehmen', 'Gewinner').",
+    "7. MOCK DATA: Generate realistic German auction data (e.g., 'iPhone 15 Pro', 'PlayStation 5', 'E-Bike')."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Avoid generic 'AI slop' designs. No gradients on text unless specified.",
+    "Use 2-3x more padding than you think is necessary.",
+    "Don't center everything. Use asymmetry for interest.",
+    "All interactive elements must have data-testid attributes.",
+    "Use 'sonner' for toast notifications."
+  ]
+}
