@@ -154,7 +154,7 @@ export const DashboardPage = () => {
 
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Topup Card */}
-          <Card className="lg:col-span-1">
+          <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <CreditCard className="w-5 h-5" />
@@ -196,6 +196,59 @@ export const DashboardPage = () => {
               <p className="text-xs text-slate-500 text-center">
                 Demo-Modus: Keine echte Zahlung
               </p>
+            </CardContent>
+          </Card>
+
+          {/* Earnings Withdraw Card */}
+          <Card className={(user.earnings || 0) > 0 ? "border-amber-200 bg-amber-50" : ""}>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Banknote className="w-5 h-5 text-amber-600" />
+                Einnahmen auszahlen
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="text-center p-4 bg-white rounded-lg border border-amber-200">
+                <p className="text-sm text-slate-500">Verfügbare Einnahmen</p>
+                <p className="text-3xl font-mono font-bold text-amber-600">
+                  {(user.earnings || 0).toFixed(2)}€
+                </p>
+              </div>
+              {commissionInfo && (
+                <p className="text-xs text-slate-500 text-center">
+                  Du erhältst {commissionInfo.creator_earnings_per_ticket.toFixed(2)}€ pro verkauftem Los
+                  <br/>
+                  ({commissionInfo.commission_percentage} Plattformgebühr)
+                </p>
+              )}
+              {(user.earnings || 0) > 0 && (
+                <div className="flex gap-2">
+                  <Input
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    max={user.earnings}
+                    placeholder="Betrag"
+                    value={withdrawAmount}
+                    onChange={(e) => setWithdrawAmount(e.target.value)}
+                    className="font-mono"
+                    data-testid="withdraw-input"
+                  />
+                  <Button
+                    onClick={handleWithdraw}
+                    disabled={withdrawLoading || !withdrawAmount}
+                    className="bg-amber-500 hover:bg-amber-600"
+                    data-testid="withdraw-submit"
+                  >
+                    {withdrawLoading ? '...' : 'Auszahlen'}
+                  </Button>
+                </div>
+              )}
+              {(user.earnings || 0) === 0 && (
+                <p className="text-sm text-slate-500 text-center py-2">
+                  Erstelle Auktionen und verdiene bei jedem Loskauf!
+                </p>
+              )}
             </CardContent>
           </Card>
 
