@@ -252,6 +252,9 @@ async def withdraw_earnings(data: WithdrawRequest, user = Depends(get_current_us
 
 @api_router.post("/auctions", response_model=AuctionResponse)
 async def create_auction(data: AuctionCreate, user = Depends(get_current_user)):
+    if not data.image_url:
+        raise HTTPException(status_code=400, detail="Produktfoto ist erforderlich")
+    
     auction_id = str(uuid.uuid4())
     now = datetime.now(timezone.utc).isoformat()
     
@@ -259,7 +262,7 @@ async def create_auction(data: AuctionCreate, user = Depends(get_current_user)):
         "id": auction_id,
         "title": data.title,
         "description": data.description,
-        "image_url": data.image_url or "https://images.unsplash.com/photo-1760108232787-40ec40f9a706?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "image_url": data.image_url,
         "end_date": data.end_date,
         "created_at": now,
         "creator_id": user["id"],
