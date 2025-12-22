@@ -66,7 +66,7 @@ class TokenResponse(BaseModel):
 class AuctionCreate(BaseModel):
     title: str
     description: str
-    image_url: Optional[str] = None
+    image_url: str  # Required - can be URL or base64 data
     end_date: str  # ISO format
 
 class AuctionResponse(BaseModel):
