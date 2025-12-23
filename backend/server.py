@@ -369,6 +369,7 @@ async def withdraw_earnings(data: WithdrawRequest, user = Depends(get_current_us
         name=user["name"],
         balance=new_balance,
         earnings=new_earnings,
+        email_verified=user.get("email_verified", False),
         created_at=user["created_at"]
     )
 
@@ -376,6 +377,10 @@ async def withdraw_earnings(data: WithdrawRequest, user = Depends(get_current_us
 
 @api_router.post("/auctions", response_model=AuctionResponse)
 async def create_auction(data: AuctionCreate, user = Depends(get_current_user)):
+    # Require email verification to create auctions
+    if not user.get("email_verified", False):
+        raise HTTPException(status_code=403, detail="Bitte bestätige zuerst deine E-Mail-Adresse")
+    
     if not data.image_url:
         raise HTTPException(status_code=400, detail="Produktfoto ist erforderlich")
     
