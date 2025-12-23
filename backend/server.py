@@ -31,6 +31,10 @@ ACCESS_TOKEN_EXPIRE_HOURS = 24
 PLATFORM_COMMISSION_RATE = 0.10
 TICKET_PRICE = 1.0
 
+# Email Verification Config
+EMAIL_VERIFICATION_EXPIRE_HOURS = 24
+DEMO_MODE_EMAIL = True  # Set to False when using real email service
+
 security = HTTPBearer()
 
 # Create the main app
@@ -55,13 +59,23 @@ class UserResponse(BaseModel):
     email: str
     name: str
     balance: float = 0.0
-    earnings: float = 0.0  # Einnahmen aus Auktionen
+    earnings: float = 0.0
+    email_verified: bool = False
     created_at: str
 
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserResponse
+    verification_required: bool = False
+    verification_code: Optional[str] = None  # Only in demo mode
+
+class EmailVerifyRequest(BaseModel):
+    email: EmailStr
+    code: str
+
+class ResendVerificationRequest(BaseModel):
+    email: EmailStr
 
 class AuctionCreate(BaseModel):
     title: str
@@ -141,6 +155,32 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
 
 def generate_ticket_number() -> str:
     return f"{random.randint(100000, 999999)}"
+
+def generate_verification_code() -> str:
+    """Generate a 6-digit verification code"""
+    return f"{random.randint(100000, 999999)}"
+
+async def send_verification_email(email: str, code: str, name: str) -> bool:
+    """
+    Send verification email. 
+    In DEMO_MODE_EMAIL=True, just logs the code.
+    Later: integrate with Resend/SendGrid
+    """
+    if DEMO_MODE_EMAIL:
+        logger.info(f"[DEMO] Verification code for {email}: {code}")
+        return True
+    
+    # TODO: Implement real email sending with Resend/SendGrid
+    # Example for Resend:
+    # import resend
+    # resend.api_key = os.environ.get('RESEND_API_KEY')
+    # resend.Emails.send({
+    #     "from": "noreply@1eurowunder.com",
+    #     "to": email,
+    #     "subject": "Bestätige deine E-Mail - 1EuroWunder",
+    #     "html": f"<h1>Hallo {name}!</h1><p>Dein Code: <strong>{code}</strong></p>"
+    # })
+    return True
 
 # ============ AUTH ROUTES ============
 
