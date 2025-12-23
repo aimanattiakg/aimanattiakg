@@ -341,6 +341,7 @@ async def topup_balance(data: BalanceTopUp, user = Depends(get_current_user)):
         name=user["name"],
         balance=new_balance,
         earnings=user.get("earnings", 0),
+        email_verified=user.get("email_verified", False),
         created_at=user["created_at"]
     )
 
@@ -355,7 +356,7 @@ async def withdraw_earnings(data: WithdrawRequest, user = Depends(get_current_us
         raise HTTPException(status_code=400, detail="Nicht genug Einnahmen zum Auszahlen")
     
     new_earnings = current_earnings - data.amount
-    new_balance = user.get("balance", 0) + data.amount  # Transfer zu Guthaben
+    new_balance = user.get("balance", 0) + data.amount
     
     await db.users.update_one(
         {"id": user["id"]}, 
