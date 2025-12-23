@@ -21,9 +21,14 @@ export const AuthPage = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      await login(loginData.email, loginData.password);
-      toast.success('Willkommen zurück!');
-      navigate('/dashboard');
+      const result = await login(loginData.email, loginData.password);
+      if (result.verification_required) {
+        toast.info('Bitte bestätige deine E-Mail-Adresse');
+        navigate('/verify-email');
+      } else {
+        toast.success('Willkommen zurück!');
+        navigate('/dashboard');
+      }
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Anmeldung fehlgeschlagen');
     } finally {
@@ -35,9 +40,9 @@ export const AuthPage = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      await register(registerData.email, registerData.password, registerData.name);
-      toast.success('Konto erstellt! Du hast 10€ Startguthaben erhalten.');
-      navigate('/dashboard');
+      const result = await register(registerData.email, registerData.password, registerData.name);
+      toast.success('Konto erstellt! Bitte bestätige deine E-Mail.');
+      navigate('/verify-email');
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Registrierung fehlgeschlagen');
     } finally {
