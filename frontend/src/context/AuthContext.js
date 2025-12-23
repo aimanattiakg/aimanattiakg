@@ -53,22 +53,34 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     const response = await axios.post(`${API}/auth/login`, { email, password });
-    const { access_token, user: userData } = response.data;
+    const { access_token, user: userData, verification_required, verification_code } = response.data;
     localStorage.setItem('token', access_token);
     axios.defaults.headers.common['Authorization'] = `Bearer ${access_token}`;
     setToken(access_token);
     setUser(userData);
-    return userData;
+    
+    // Store verification code for demo mode
+    if (verification_code) {
+      sessionStorage.setItem('verification_code', verification_code);
+    }
+    
+    return { user: userData, verification_required, verification_code };
   };
 
   const register = async (email, password, name) => {
     const response = await axios.post(`${API}/auth/register`, { email, password, name });
-    const { access_token, user: userData } = response.data;
+    const { access_token, user: userData, verification_required, verification_code } = response.data;
     localStorage.setItem('token', access_token);
     axios.defaults.headers.common['Authorization'] = `Bearer ${access_token}`;
     setToken(access_token);
     setUser(userData);
-    return userData;
+    
+    // Store verification code for demo mode
+    if (verification_code) {
+      sessionStorage.setItem('verification_code', verification_code);
+    }
+    
+    return { user: userData, verification_required, verification_code };
   };
 
   const logout = () => {
