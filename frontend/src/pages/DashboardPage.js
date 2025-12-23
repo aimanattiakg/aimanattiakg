@@ -8,7 +8,7 @@ import { Badge } from '../components/ui/badge';
 import { Input } from '../components/ui/input';
 import { toast } from 'sonner';
 import { Navbar } from '../components/Navbar';
-import { Ticket, Trophy, Wallet, Plus, ArrowRight, Gavel, CreditCard, TrendingUp, Banknote } from 'lucide-react';
+import { Ticket, Trophy, Wallet, Plus, ArrowRight, Gavel, CreditCard, TrendingUp, Banknote, AlertTriangle, Mail } from 'lucide-react';
 
 export const DashboardPage = () => {
   const navigate = useNavigate();
@@ -106,6 +106,30 @@ export const DashboardPage = () => {
           <h1 className="text-3xl font-bold text-slate-900">Hallo, {user.name}!</h1>
           <p className="text-slate-600 mt-1">Willkommen in deinem Dashboard</p>
         </div>
+
+        {/* Email Verification Warning */}
+        {!user.email_verified && (
+          <Card className="mb-8 border-amber-200 bg-amber-50">
+            <CardContent className="p-4 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center">
+                  <Mail className="w-5 h-5 text-amber-600" />
+                </div>
+                <div>
+                  <p className="font-semibold text-amber-900">E-Mail nicht bestätigt</p>
+                  <p className="text-sm text-amber-700">Bestätige deine E-Mail, um alle Funktionen nutzen zu können.</p>
+                </div>
+              </div>
+              <Button 
+                onClick={() => navigate('/verify-email')}
+                className="bg-amber-500 hover:bg-amber-600"
+                data-testid="verify-email-button"
+              >
+                Jetzt bestätigen
+              </Button>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
