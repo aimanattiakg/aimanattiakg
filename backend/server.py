@@ -191,16 +191,25 @@ async def register(data: UserCreate):
         raise HTTPException(status_code=400, detail="E-Mail bereits registriert")
     
     user_id = str(uuid.uuid4())
+    verification_code = generate_verification_code()
+    verification_expires = (datetime.now(timezone.utc) + timedelta(hours=EMAIL_VERIFICATION_EXPIRE_HOURS)).isoformat()
+    
     user_doc = {
         "id": user_id,
         "email": data.email,
         "password": hash_password(data.password),
         "name": data.name,
-        "balance": 10.0,  # Start with 10€ demo balance
-        "earnings": 0.0,  # Einnahmen aus Auktionen
+        "balance": 10.0,
+        "earnings": 0.0,
+        "email_verified": False,
+        "verification_code": verification_code,
+        "verification_expires": verification_expires,
         "created_at": datetime.now(timezone.utc).isoformat()
     }
     await db.users.insert_one(user_doc)
+    
+    # Send verification email
+    await send_verification_email(data.email, verification_code, data.name)
     
     token = create_access_token(user_id)
     user_response = UserResponse(
@@ -209,9 +218,69 @@ async def register(data: UserCreate):
         name=data.name,
         balance=10.0,
         earnings=0.0,
+        email_verified=False,
         created_at=user_doc["created_at"]
     )
-    return TokenResponse(access_token=token, user=user_response)
+    
+    # In demo mode, return the code so frontend can display it
+    return TokenResponse(
+        access_token=token, 
+        user=user_response,
+        verification_required=True,
+        verification_code=verification_code if DEMO_MODE_EMAIL else None
+    )
+
+@api_router.post("/auth/verify-email")
+async def verify_email(data: EmailVerifyRequest):
+    user = await db.users.find_one({"email": data.email}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=404, detail="Benutzer nicht gefunden")
+    
+    if user.get("email_verified"):
+        return {"message": "E-Mail bereits bestätigt", "verified": True}
+    
+    # Check if code matches
+    if user.get("verification_code") != data.code:
+        raise HTTPException(status_code=400, detail="Ungültiger Bestätigungscode")
+    
+    # Check if code expired
+    expires = datetime.fromisoformat(user.get("verification_expires", "2000-01-01T00:00:00+00:00").replace("Z", "+00:00"))
+    if datetime.now(timezone.utc) > expires:
+        raise HTTPException(status_code=400, detail="Bestätigungscode abgelaufen. Bitte neuen Code anfordern.")
+    
+    # Mark as verified
+    await db.users.update_one(
+        {"email": data.email},
+        {"$set": {"email_verified": True}, "$unset": {"verification_code": "", "verification_expires": ""}}
+    )
+    
+    return {"message": "E-Mail erfolgreich bestätigt!", "verified": True}
+
+@api_router.post("/auth/resend-verification")
+async def resend_verification(data: ResendVerificationRequest):
+    user = await db.users.find_one({"email": data.email}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=404, detail="Benutzer nicht gefunden")
+    
+    if user.get("email_verified"):
+        return {"message": "E-Mail bereits bestätigt", "already_verified": True}
+    
+    # Generate new code
+    verification_code = generate_verification_code()
+    verification_expires = (datetime.now(timezone.utc) + timedelta(hours=EMAIL_VERIFICATION_EXPIRE_HOURS)).isoformat()
+    
+    await db.users.update_one(
+        {"email": data.email},
+        {"$set": {"verification_code": verification_code, "verification_expires": verification_expires}}
+    )
+    
+    # Send new verification email
+    await send_verification_email(data.email, verification_code, user["name"])
+    
+    return {
+        "message": "Neuer Bestätigungscode gesendet",
+        "verification_code": verification_code if DEMO_MODE_EMAIL else None
+    }
 
 @api_router.post("/auth/login", response_model=TokenResponse)
 async def login(data: UserLogin):
@@ -226,9 +295,22 @@ async def login(data: UserLogin):
         name=user["name"],
         balance=user.get("balance", 0),
         earnings=user.get("earnings", 0),
+        email_verified=user.get("email_verified", False),
         created_at=user["created_at"]
     )
-    return TokenResponse(access_token=token, user=user_response)
+    
+    # If not verified, include verification info
+    verification_required = not user.get("email_verified", False)
+    verification_code = None
+    if verification_required and DEMO_MODE_EMAIL:
+        verification_code = user.get("verification_code")
+    
+    return TokenResponse(
+        access_token=token, 
+        user=user_response,
+        verification_required=verification_required,
+        verification_code=verification_code
+    )
 
 @api_router.get("/auth/me", response_model=UserResponse)
 async def get_me(user = Depends(get_current_user)):
@@ -238,6 +320,7 @@ async def get_me(user = Depends(get_current_user)):
         name=user["name"],
         balance=user.get("balance", 0),
         earnings=user.get("earnings", 0),
+        email_verified=user.get("email_verified", False),
         created_at=user["created_at"]
     )
 
