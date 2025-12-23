@@ -487,6 +487,10 @@ async def draw_winner(auction_id: str, user = Depends(get_current_user)):
 
 @api_router.post("/tickets/purchase", response_model=List[TicketResponse])
 async def purchase_tickets(data: TicketPurchase, user = Depends(get_current_user)):
+    # Require email verification to purchase tickets
+    if not user.get("email_verified", False):
+        raise HTTPException(status_code=403, detail="Bitte bestätige zuerst deine E-Mail-Adresse")
+    
     auction = await db.auctions.find_one({"id": data.auction_id}, {"_id": 0})
     if not auction:
         raise HTTPException(status_code=404, detail="Auktion nicht gefunden")
