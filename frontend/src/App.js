@@ -5,6 +5,7 @@ import { Toaster } from "./components/ui/sonner";
 
 import { LandingPage } from "./pages/LandingPage";
 import { AuthPage } from "./pages/AuthPage";
+import { VerifyEmailPage } from "./pages/VerifyEmailPage";
 import { AuctionsPage } from "./pages/AuctionsPage";
 import { AuctionDetailPage } from "./pages/AuctionDetailPage";
 import { CreateAuctionPage } from "./pages/CreateAuctionPage";
@@ -17,6 +18,7 @@ function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/auth" element={<AuthPage />} />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
           <Route path="/auctions" element={<AuctionsPage />} />
           <Route path="/auction/:id" element={<AuctionDetailPage />} />
           <Route path="/create" element={<CreateAuctionPage />} />
