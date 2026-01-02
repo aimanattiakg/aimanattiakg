@@ -431,9 +431,13 @@ async def create_auction(data: AuctionCreate, user = Depends(get_current_user)):
         "creator_name": user["name"],
         "status": "active",
         "total_tickets": 0,
-        "earnings": 0.0,  # Einnahmen für den Ersteller
+        "earnings": 0.0,
         "winner_ticket": None,
-        "winner_name": None
+        "winner_name": None,
+        # New detailed fields
+        "product_details": data.product_details.model_dump() if data.product_details else None,
+        "shipping_info": data.shipping_info.model_dump() if data.shipping_info else None,
+        "fees_conditions": data.fees_conditions.model_dump() if data.fees_conditions else None
     }
     await db.auctions.insert_one(auction_doc)
     
