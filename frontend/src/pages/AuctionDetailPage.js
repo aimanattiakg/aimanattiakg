@@ -376,6 +376,153 @@ export const AuctionDetailPage = () => {
             )}
           </CardContent>
         </Card>
+
+        {/* Product Details, Shipping, Fees - 3 Column Grid */}
+        <div className="grid md:grid-cols-3 gap-6 mt-8">
+          {/* Product Details */}
+          {auction.product_details && (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <Package className="w-5 h-5 text-blue-500" />
+                  Produktdetails
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2 text-sm">
+                {auction.product_details.condition && (
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Zustand:</span>
+                    <Badge variant="secondary">
+                      {auction.product_details.condition === 'neu' ? 'Neu' :
+                       auction.product_details.condition === 'wie_neu' ? 'Wie neu' :
+                       auction.product_details.condition === 'gut' ? 'Gut' : 'Akzeptabel'}
+                    </Badge>
+                  </div>
+                )}
+                {auction.product_details.brand && (
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Marke:</span>
+                    <span className="font-medium">{auction.product_details.brand}</span>
+                  </div>
+                )}
+                {auction.product_details.size && (
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Größe:</span>
+                    <span className="font-medium">{auction.product_details.size}</span>
+                  </div>
+                )}
+                {auction.product_details.weight && (
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Gewicht:</span>
+                    <span className="font-medium">{auction.product_details.weight}</span>
+                  </div>
+                )}
+                {auction.product_details.color && (
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Farbe:</span>
+                    <span className="font-medium">{auction.product_details.color}</span>
+                  </div>
+                )}
+                {auction.product_details.additional_info && (
+                  <div className="pt-2 border-t">
+                    <p className="text-slate-600">{auction.product_details.additional_info}</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Shipping Info */}
+          {auction.shipping_info && (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <Truck className="w-5 h-5 text-orange-500" />
+                  Abholung & Versand
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3 text-sm">
+                {auction.shipping_info.pickup_available && (
+                  <div className="p-3 bg-emerald-50 rounded-lg">
+                    <div className="flex items-center gap-2 text-emerald-700 font-medium">
+                      <MapPin className="w-4 h-4" />
+                      Selbstabholung möglich
+                    </div>
+                    {auction.shipping_info.pickup_address && (
+                      <p className="text-slate-600 mt-1 ml-6">{auction.shipping_info.pickup_address}</p>
+                    )}
+                  </div>
+                )}
+                {auction.shipping_info.shipping_available && (
+                  <div className="p-3 bg-blue-50 rounded-lg">
+                    <div className="flex items-center gap-2 text-blue-700 font-medium">
+                      <Truck className="w-4 h-4" />
+                      Versand möglich
+                    </div>
+                    <div className="mt-1 ml-6 space-y-1">
+                      {auction.shipping_info.shipping_cost !== null && (
+                        <p className="text-slate-600">Kosten: <span className="font-semibold">{auction.shipping_info.shipping_cost.toFixed(2)}€</span></p>
+                      )}
+                      {auction.shipping_info.shipping_methods && (
+                        <p className="text-slate-600">Via: {auction.shipping_info.shipping_methods}</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+                {!auction.shipping_info.pickup_available && !auction.shipping_info.shipping_available && (
+                  <p className="text-slate-500">Keine Angaben</p>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Fees & Conditions */}
+          {auction.fees_conditions && (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <FileText className="w-5 h-5 text-emerald-500" />
+                  Gebühren & Bedingungen
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3 text-sm">
+                {auction.fees_conditions.includes_vat && (
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">MwSt.:</span>
+                    <Badge variant="secondary">{auction.fees_conditions.vat_rate || 20}% inkl.</Badge>
+                  </div>
+                )}
+                {auction.fees_conditions.payment_methods?.length > 0 && (
+                  <div>
+                    <span className="text-slate-500 flex items-center gap-1 mb-2">
+                      <CreditCard className="w-4 h-4" /> Zahlungsarten:
+                    </span>
+                    <div className="flex flex-wrap gap-1">
+                      {auction.fees_conditions.payment_methods.map(m => (
+                        <Badge key={m} variant="outline" className="text-xs">
+                          {m === 'bar' ? 'Barzahlung' : m === 'ueberweisung' ? 'Überweisung' : 'PayPal'}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {auction.fees_conditions.return_policy && (
+                  <div className="pt-2 border-t">
+                    <span className="text-slate-500 flex items-center gap-1 mb-1">
+                      <RotateCcw className="w-4 h-4" /> Rückgabe:
+                    </span>
+                    <p className="text-slate-600">{auction.fees_conditions.return_policy}</p>
+                  </div>
+                )}
+                {auction.fees_conditions.additional_conditions && (
+                  <div className="pt-2 border-t">
+                    <p className="text-slate-600">{auction.fees_conditions.additional_conditions}</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+        </div>
       </main>
     </div>
   );
