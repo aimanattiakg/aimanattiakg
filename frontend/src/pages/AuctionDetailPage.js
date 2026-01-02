@@ -9,7 +9,7 @@ import { Badge } from '../components/ui/badge';
 import { Input } from '../components/ui/input';
 import { toast } from 'sonner';
 import { Navbar } from '../components/Navbar';
-import { Ticket, Clock, Trophy, User, ArrowLeft, Minus, Plus, Sparkles, TrendingUp } from 'lucide-react';
+import { Ticket, Clock, Trophy, User, ArrowLeft, Minus, Plus, Sparkles, TrendingUp, Package, Truck, FileText, MapPin, CreditCard, RotateCcw } from 'lucide-react';
 
 export const AuctionDetailPage = () => {
   const { id } = useParams();
