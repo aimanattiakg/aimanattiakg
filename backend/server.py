@@ -77,11 +77,40 @@ class EmailVerifyRequest(BaseModel):
 class ResendVerificationRequest(BaseModel):
     email: EmailStr
 
+# Product Details Sub-Model
+class ProductDetails(BaseModel):
+    size: Optional[str] = None
+    weight: Optional[str] = None
+    condition: str  # neu, wie_neu, gut, akzeptabel
+    color: Optional[str] = None
+    brand: Optional[str] = None
+    additional_info: Optional[str] = None
+
+# Shipping Info Sub-Model
+class ShippingInfo(BaseModel):
+    pickup_available: bool = False
+    pickup_address: Optional[str] = None
+    shipping_available: bool = False
+    shipping_cost: Optional[float] = None
+    shipping_methods: Optional[str] = None  # Post, DHL, etc.
+
+# Fees and Conditions Sub-Model
+class FeesConditions(BaseModel):
+    includes_vat: bool = False
+    vat_rate: Optional[float] = None  # e.g., 20 for 20%
+    payment_methods: List[str] = []  # bar, überweisung, paypal
+    return_policy: Optional[str] = None
+    additional_conditions: Optional[str] = None
+
 class AuctionCreate(BaseModel):
     title: str
     description: str
     image_url: str  # Required - can be URL or base64 data
     end_date: str  # ISO format
+    # New fields
+    product_details: Optional[ProductDetails] = None
+    shipping_info: Optional[ShippingInfo] = None
+    fees_conditions: Optional[FeesConditions] = None
 
 class AuctionResponse(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -93,6 +122,10 @@ class AuctionResponse(BaseModel):
     created_at: str
     creator_id: str
     creator_name: str
+    # New fields
+    product_details: Optional[dict] = None
+    shipping_info: Optional[dict] = None
+    fees_conditions: Optional[dict] = None
     status: str  # active, ended, winner_selected
     total_tickets: int = 0
     earnings: float = 0.0  # Einnahmen für den Ersteller (nach Provision)
