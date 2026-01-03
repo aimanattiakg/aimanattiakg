@@ -109,10 +109,11 @@ export const LandingPage = () => {
                 {/* Large Logo Display */}
                 <div className="bg-white rounded-3xl shadow-2xl p-12 border border-slate-100">
                   <div className="flex flex-col items-center">
-                    <div className="w-40 h-40 bg-white rounded-3xl shadow-lg border border-slate-100 flex items-center justify-center relative mb-6">
-                      <span className="text-8xl font-bold text-[#1e2a3a] leading-none">1</span>
-                      <span className="text-4xl font-bold text-[#c9a962] absolute bottom-4 right-4 leading-none">€</span>
-                    </div>
+                    <img 
+                      src="https://customer-assets.emergentagent.com/job_auction-hub-45/artifacts/7crfo6ub_minimal-flat-app-icon-for-a-mobile-aucti_ayS6qKPCRfSorF25AKLl8g_3FFoC4dHSKyy15Y3XtynKA.jpeg"
+                      alt="1EuroWunder Logo"
+                      className="w-40 h-40 rounded-3xl object-contain mb-6"
+                    />
                     <h2 className="text-3xl font-bold text-[#1e2a3a]">
                       1Euro<span className="text-[#c9a962]">Wunder</span>
                     </h2>
