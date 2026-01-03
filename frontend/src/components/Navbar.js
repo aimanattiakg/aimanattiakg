@@ -8,7 +8,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '../components/ui/dropdown-menu';
-import { Ticket, User, LogOut, LayoutDashboard, Gavel, Wallet } from 'lucide-react';
+import { Logo } from './Logo';
+import { User, LogOut, LayoutDashboard, Gavel, Wallet } from 'lucide-react';
 
 export const Navbar = () => {
   const { user, logout } = useAuth();
@@ -20,21 +21,18 @@ export const Navbar = () => {
   };
 
   return (
-    <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-slate-100">
+    <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-xl border-b border-slate-100">
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2" data-testid="nav-logo">
-          <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center">
-            <Ticket className="w-5 h-5 text-white" />
-          </div>
-          <span className="font-bold text-xl text-slate-900">1EuroWunder</span>
+          <Logo size="default" showText={true} />
         </Link>
 
         {/* Navigation */}
         <div className="hidden md:flex items-center gap-6">
           <Link 
             to="/auctions" 
-            className="text-slate-600 hover:text-slate-900 font-medium transition-colors"
+            className="text-slate-600 hover:text-[#1e2a3a] font-medium transition-colors"
             data-testid="nav-auctions"
           >
             Auktionen
@@ -42,7 +40,7 @@ export const Navbar = () => {
           {user && (
             <Link 
               to="/create" 
-              className="text-slate-600 hover:text-slate-900 font-medium transition-colors"
+              className="text-slate-600 hover:text-[#1e2a3a] font-medium transition-colors"
               data-testid="nav-create"
             >
               Erstellen
@@ -55,9 +53,9 @@ export const Navbar = () => {
           {user ? (
             <>
               {/* Balance */}
-              <div className="hidden sm:flex items-center gap-2 px-4 py-2 bg-slate-100 rounded-full">
-                <Wallet className="w-4 h-4 text-blue-600" />
-                <span className="font-mono font-semibold text-slate-900" data-testid="nav-balance">
+              <div className="hidden sm:flex items-center gap-2 px-4 py-2 bg-[#1e2a3a]/5 rounded-full">
+                <Wallet className="w-4 h-4 text-[#c9a962]" />
+                <span className="font-mono font-semibold text-[#1e2a3a]" data-testid="nav-balance">
                   {user.balance.toFixed(2)}€
                 </span>
               </div>
@@ -67,7 +65,7 @@ export const Navbar = () => {
                 <DropdownMenuTrigger asChild>
                   <Button 
                     variant="outline" 
-                    className="rounded-full h-10 px-4 border-slate-200"
+                    className="rounded-full h-10 px-4 border-slate-200 hover:border-[#c9a962] hover:bg-[#c9a962]/5"
                     data-testid="user-menu-trigger"
                   >
                     <User className="w-4 h-4 mr-2" />
@@ -76,7 +74,7 @@ export const Navbar = () => {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
                   <div className="px-3 py-2">
-                    <p className="font-semibold text-slate-900">{user.name}</p>
+                    <p className="font-semibold text-[#1e2a3a]">{user.name}</p>
                     <p className="text-sm text-slate-500">{user.email}</p>
                   </div>
                   <DropdownMenuSeparator />
@@ -99,7 +97,7 @@ export const Navbar = () => {
           ) : (
             <Button 
               onClick={() => navigate('/auth')}
-              className="bg-blue-600 hover:bg-blue-700 rounded-full"
+              className="bg-[#1e2a3a] hover:bg-[#2a3a4e] text-white rounded-full"
               data-testid="nav-login"
             >
               Anmelden
