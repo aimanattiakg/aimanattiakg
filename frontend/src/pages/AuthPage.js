@@ -73,7 +73,7 @@ export const AuthPage = () => {
             </div>
             <div>
               <CardTitle className="text-2xl font-bold text-[#1e2a3a]">
-                1Euro<span className="text-[#c9a962]">Wunder</span>
+                One<span className="text-[#c9a962]">Bid</span>
               </CardTitle>
               <CardDescription>Gewinne tolle Artikel für nur 1€!</CardDescription>
             </div>

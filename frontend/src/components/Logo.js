@@ -15,12 +15,12 @@ export const Logo = ({ size = 'default', showText = true }) => {
     <div className="flex items-center gap-3">
       <img 
         src={LOGO_URL} 
-        alt="1EuroWunder Logo" 
+        alt="OneBid Logo" 
         className={`${s.img} rounded-xl object-contain`}
       />
       {showText && (
         <span className={`${s.text} font-bold text-[#1e2a3a]`}>
-          1Euro<span className="text-[#c9a962]">Wunder</span>
+          One<span className="text-[#c9a962]">Bid</span>
         </span>
       )}
     </div>

@@ -115,7 +115,7 @@ export const LandingPage = () => {
                       className="w-40 h-40 rounded-3xl object-contain mb-6"
                     />
                     <h2 className="text-3xl font-bold text-[#1e2a3a]">
-                      1Euro<span className="text-[#c9a962]">Wunder</span>
+                      One<span className="text-[#c9a962]">Bid</span>
                     </h2>
                     <p className="text-slate-500 mt-2">Lotterie-Auktionen</p>
                   </div>
@@ -274,10 +274,10 @@ export const LandingPage = () => {
               alt="1EuroWunder Logo"
               className="w-10 h-10 rounded-xl"
             />
-            <span className="font-bold text-white">1Euro<span className="text-[#c9a962]">Wunder</span></span>
+            <span className="font-bold text-white">One<span className="text-[#c9a962]">Bid</span></span>
           </div>
           <p className="text-sm text-slate-500">
-            © 2025 1EuroWunder. Alle Rechte vorbehalten.
+            © 2025 OneBid. Alle Rechte vorbehalten.
           </p>
         </div>
       </footer>
