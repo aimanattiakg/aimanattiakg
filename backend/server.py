@@ -38,7 +38,7 @@ DEMO_MODE_EMAIL = True  # Set to False when using real email service
 security = HTTPBearer()
 
 # Create the main app
-app = FastAPI(title="1EuroWunder API")
+app = FastAPI(title="OneBid API")
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
@@ -610,7 +610,7 @@ async def get_my_auctions(user = Depends(get_current_user)):
 
 @api_router.get("/")
 async def root():
-    return {"message": "1EuroWunder API - Willkommen!"}
+    return {"message": "OneBid API - Willkommen!"}
 
 @api_router.get("/health")
 async def health():
