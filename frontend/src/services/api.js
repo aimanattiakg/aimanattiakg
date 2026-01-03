@@ -4,31 +4,34 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 export const api = {
-  // Auctions
-  getAuctions: (status) => 
-    axios.get(`${API}/auctions`, { params: status ? { status } : {} }),
+  // Campaigns (NOT Auctions)
+  getCampaigns: (status) => 
+    axios.get(`${API}/campaigns`, { params: status ? { status } : {} }),
   
-  getAuction: (id) => 
-    axios.get(`${API}/auctions/${id}`),
+  getCampaign: (id) => 
+    axios.get(`${API}/campaigns/${id}`),
   
-  createAuction: (data) => 
-    axios.post(`${API}/auctions`, data),
+  createCampaign: (data) => 
+    axios.post(`${API}/campaigns`, data),
   
-  getAuctionTickets: (id) => 
-    axios.get(`${API}/auctions/${id}/tickets`),
+  getCampaignParticipations: (id) => 
+    axios.get(`${API}/campaigns/${id}/participations`),
   
-  drawWinner: (id) => 
-    axios.post(`${API}/auctions/${id}/draw-winner`),
+  selectBonusWinner: (id) => 
+    axios.post(`${API}/campaigns/${id}/select-bonus-winner`),
   
-  getMyAuctions: () => 
-    axios.get(`${API}/auctions/my/created`),
+  cancelCampaign: (id) => 
+    axios.post(`${API}/campaigns/${id}/cancel`),
   
-  // Tickets
-  purchaseTickets: (auctionId, quantity) => 
-    axios.post(`${API}/tickets/purchase`, { auction_id: auctionId, quantity }),
+  getMyCampaigns: () => 
+    axios.get(`${API}/campaigns/my/created`),
   
-  getMyTickets: () => 
-    axios.get(`${API}/tickets/my`),
+  // Participations (NOT Tickets)
+  purchaseParticipation: (campaignId, quantity) => 
+    axios.post(`${API}/participations/purchase`, { campaign_id: campaignId, quantity }),
+  
+  getMyParticipations: () => 
+    axios.get(`${API}/participations/my`),
   
   // Balance
   topupBalance: (amount) => 
@@ -36,4 +39,8 @@ export const api = {
   
   withdrawEarnings: (amount) => 
     axios.post(`${API}/balance/withdraw`, { amount }),
+  
+  // Platform Info
+  getPlatformInfo: () => 
+    axios.get(`${API}/platform/info`),
 };
