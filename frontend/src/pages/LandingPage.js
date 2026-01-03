@@ -2,10 +2,10 @@ import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { Logo } from '../components/Logo';
-import { Trophy, Clock, Gavel, ArrowRight, Sparkles, Users, Shield } from 'lucide-react';
+import { Gift, Shield, Users, ArrowRight, CheckCircle, CreditCard, Info } from 'lucide-react';
 
 export const LandingPage = () => {
-  const { user } = useAuth();
+  const { user, platformInfo } = useAuth();
   const navigate = useNavigate();
 
   return (
@@ -17,11 +17,10 @@ export const LandingPage = () => {
           <div className="flex items-center gap-4">
             {user ? (
               <Button 
-                onClick={() => navigate('/auctions')}
+                onClick={() => navigate('/campaigns')}
                 className="bg-[#1e2a3a] hover:bg-[#2a3a4e] text-white rounded-full"
-                data-testid="nav-auctions-btn"
               >
-                Auktionen
+                Kampagnen
               </Button>
             ) : (
               <>
@@ -35,7 +34,6 @@ export const LandingPage = () => {
                 <Button 
                   onClick={() => navigate('/auth')}
                   className="bg-[#c9a962] hover:bg-[#b8954f] text-white rounded-full"
-                  data-testid="nav-register-btn"
                 >
                   Registrieren
                 </Button>
@@ -48,87 +46,96 @@ export const LandingPage = () => {
       {/* Hero Section */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-[#1e2a3a]/5 via-transparent to-[#c9a962]/5" />
-        <div className="relative max-w-7xl mx-auto px-6 py-20 lg:py-32">
+        <div className="relative max-w-7xl mx-auto px-6 py-20 lg:py-28">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
-            {/* Left Content */}
             <div className="space-y-8 animate-fade-in-up">
               <div className="inline-flex items-center gap-2 px-4 py-2 bg-[#c9a962]/10 text-[#8b7355] rounded-full text-sm font-medium">
-                <Sparkles className="w-4 h-4" />
-                Gewinne Artikel für nur 1€
+                <Shield className="w-4 h-4" />
+                Digitale Plattform – Kein Glücksspiel
               </div>
               
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-[#1e2a3a] leading-tight">
-                Dein Glück ist nur
-                <span className="text-[#c9a962]"> 1 Euro</span> entfernt
+                Digitale Services mit
+                <span className="text-[#c9a962]"> Bonus-Chance</span>
               </h1>
               
               <p className="text-lg text-slate-600 max-w-xl">
-                Kaufe Lose für 1€ pro Stück und gewinne hochwertige Artikel. 
-                Je mehr Lose, desto höher deine Gewinnchance!
+                Erhalte garantierte digitale Credits für jede Teilnahme. 
+                Als zusätzlichen Bonus hast du die Chance auf tolle Produkte.
               </p>
+
+              {/* Guaranteed Benefits */}
+              <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
+                <h3 className="font-semibold text-[#1e2a3a] mb-4 flex items-center gap-2">
+                  <CheckCircle className="w-5 h-5 text-emerald-500" />
+                  Bei jeder Teilnahme erhältst du:
+                </h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center">
+                      <CreditCard className="w-5 h-5 text-emerald-600" />
+                    </div>
+                    <div>
+                      <p className="font-mono font-bold text-[#1e2a3a]">1,00 €</p>
+                      <p className="text-xs text-slate-500">Digital Credits</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-[#c9a962]/20 rounded-xl flex items-center justify-center">
+                      <Gift className="w-5 h-5 text-[#c9a962]" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-[#1e2a3a]">Bonus</p>
+                      <p className="text-xs text-slate-500">Gewinn-Chance</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
               
               <div className="flex flex-col sm:flex-row gap-4">
-                {user ? (
-                  <Button 
-                    size="lg"
-                    onClick={() => navigate('/auctions')}
-                    className="bg-[#c9a962] hover:bg-[#b8954f] text-white rounded-full px-8 py-6 text-lg font-bold shadow-lg hover:shadow-[#c9a962]/20 hover:scale-105 transition-all"
-                    data-testid="browse-auctions-button"
-                  >
-                    Auktionen entdecken
-                    <ArrowRight className="w-5 h-5 ml-2" />
-                  </Button>
-                ) : (
-                  <>
-                    <Button 
-                      size="lg"
-                      onClick={() => navigate('/auth')}
-                      className="bg-[#c9a962] hover:bg-[#b8954f] text-white rounded-full px-8 py-6 text-lg font-bold shadow-lg hover:shadow-[#c9a962]/20 hover:scale-105 transition-all"
-                      data-testid="get-started-button"
-                    >
-                      Jetzt starten
-                      <ArrowRight className="w-5 h-5 ml-2" />
-                    </Button>
-                    <Button 
-                      size="lg"
-                      variant="outline"
-                      onClick={() => navigate('/auctions')}
-                      className="rounded-full px-8 py-6 text-lg border-[#1e2a3a]/20 text-[#1e2a3a] hover:bg-[#1e2a3a]/5"
-                      data-testid="view-auctions-button"
-                    >
-                      Auktionen ansehen
-                    </Button>
-                  </>
-                )}
+                <Button 
+                  size="lg"
+                  onClick={() => navigate(user ? '/campaigns' : '/auth')}
+                  className="bg-[#c9a962] hover:bg-[#b8954f] text-white rounded-full px-8 py-6 text-lg font-bold shadow-lg hover:scale-105 transition-all"
+                  data-testid="get-started-button"
+                >
+                  {user ? 'Kampagnen entdecken' : 'Jetzt starten'}
+                  <ArrowRight className="w-5 h-5 ml-2" />
+                </Button>
+                <Button 
+                  size="lg"
+                  variant="outline"
+                  onClick={() => navigate('/how-it-works')}
+                  className="rounded-full px-8 py-6 text-lg border-[#1e2a3a]/20 text-[#1e2a3a]"
+                >
+                  So funktioniert's
+                </Button>
               </div>
             </div>
             
-            {/* Right Content - Hero Visual */}
+            {/* Right Content */}
             <div className="relative animate-fade-in-up animate-delay-200">
-              <div className="relative">
-                {/* Large Logo Display */}
-                <div className="bg-white rounded-3xl shadow-2xl p-12 border border-slate-100">
-                  <div className="flex flex-col items-center">
-                    <img 
-                      src="https://customer-assets.emergentagent.com/job_auction-hub-45/artifacts/7crfo6ub_minimal-flat-app-icon-for-a-mobile-aucti_ayS6qKPCRfSorF25AKLl8g_3FFoC4dHSKyy15Y3XtynKA.jpeg"
-                      alt="1EuroWunder Logo"
-                      className="w-40 h-40 rounded-3xl object-contain mb-6"
-                    />
-                    <h2 className="text-3xl font-bold text-[#1e2a3a]">
-                      One<span className="text-[#c9a962]">Bid</span>
-                    </h2>
-                    <p className="text-slate-500 mt-2">Lotterie-Auktionen</p>
-                  </div>
-                </div>
-                
-                {/* Floating Card */}
-                <div className="absolute -bottom-4 -right-4 bg-white rounded-2xl p-4 shadow-xl border border-slate-100 flex items-center gap-3">
-                  <div className="w-10 h-10 bg-emerald-500 rounded-full flex items-center justify-center">
-                    <Trophy className="w-5 h-5 text-white" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-[#1e2a3a] text-sm">+500 Gewinner</p>
-                    <p className="text-xs text-slate-500">diesen Monat</p>
+              <div className="bg-white rounded-3xl shadow-2xl p-8 border border-slate-100">
+                <div className="flex flex-col items-center">
+                  <img 
+                    src="https://customer-assets.emergentagent.com/job_auction-hub-45/artifacts/7crfo6ub_minimal-flat-app-icon-for-a-mobile-aucti_ayS6qKPCRfSorF25AKLl8g_3FFoC4dHSKyy15Y3XtynKA.jpeg"
+                    alt="OneBid Logo"
+                    className="w-32 h-32 rounded-3xl object-contain mb-6"
+                  />
+                  <h2 className="text-2xl font-bold text-[#1e2a3a]">
+                    One<span className="text-[#c9a962]">Bid</span>
+                  </h2>
+                  <p className="text-slate-500 mt-2">Digitale Kampagnen-Plattform</p>
+                  
+                  {/* Legal Notice */}
+                  <div className="mt-6 p-4 bg-emerald-50 rounded-xl border border-emerald-100 w-full">
+                    <div className="flex items-start gap-3">
+                      <Shield className="w-5 h-5 text-emerald-600 mt-0.5" />
+                      <div className="text-sm">
+                        <p className="font-semibold text-emerald-800">100% Legal in Österreich</p>
+                        <p className="text-emerald-700 mt-1">Kein Glücksspiel – garantierter digitaler Service bei jeder Teilnahme</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -142,100 +149,96 @@ export const LandingPage = () => {
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-16">
             <h2 className="text-3xl sm:text-4xl font-bold text-[#1e2a3a] mb-4">
-              So funktioniert's
+              So funktioniert OneBid
             </h2>
             <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-              In nur 3 einfachen Schritten zum Gewinn
+              Transparenter digitaler Service mit Bonus-Chance
             </p>
           </div>
           
           <div className="grid md:grid-cols-3 gap-8">
             {[
               {
-                icon: Gavel,
-                title: 'Auktion wählen',
-                description: 'Durchstöbere aktive Auktionen und finde deinen Wunschartikel.',
-                color: 'bg-[#1e2a3a]',
-              },
-              {
                 icon: Users,
-                title: 'Lose kaufen',
-                description: 'Kaufe Lose für je 1€. Mehr Lose = höhere Gewinnchance!',
-                color: 'bg-[#c9a962]',
+                title: '1. Kampagne wählen',
+                description: 'Durchstöbere aktive Produktkampagnen und wähle ein Produkt, das dich interessiert.',
               },
               {
-                icon: Trophy,
-                title: 'Gewinnen',
-                description: 'Wenn dein Los gezogen wird, gehört der Artikel dir!',
-                color: 'bg-emerald-500',
+                icon: CreditCard,
+                title: '2. Teilnehmen (1,01 €)',
+                description: 'Du erhältst garantiert 1,00 € in Digital Credits. Die zusätzliche Bonus-Chance ist inklusive.',
+              },
+              {
+                icon: Gift,
+                title: '3. Bonus-Auswahl',
+                description: 'Bei Erreichen des Mindestpreises wird ein Bonus-Gewinner zufällig ausgewählt.',
               },
             ].map((step, index) => (
               <div 
                 key={index}
-                className="relative bg-[#fafafa] rounded-2xl p-8 hover:shadow-lg hover:bg-white transition-all group animate-fade-in-up border border-slate-100"
-                style={{ animationDelay: `${index * 100}ms` }}
+                className="relative bg-[#fafafa] rounded-2xl p-8 hover:shadow-lg transition-all border border-slate-100"
               >
-                <div className={`w-14 h-14 ${step.color} rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform`}>
+                <div className="w-14 h-14 bg-[#1e2a3a] rounded-2xl flex items-center justify-center mb-6">
                   <step.icon className="w-7 h-7 text-white" />
                 </div>
                 <h3 className="text-xl font-bold text-[#1e2a3a] mb-3">{step.title}</h3>
                 <p className="text-slate-600">{step.description}</p>
-                <div className="absolute top-8 right-8 text-6xl font-bold text-slate-100 group-hover:text-[#c9a962]/20 transition-colors">
-                  {index + 1}
-                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Stats */}
+      {/* Transparency Section */}
       <section className="py-20 bg-[#1e2a3a]">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-white mb-4">Volle Transparenz</h2>
+            <p className="text-slate-400">Was du vor jeder Teilnahme wissen solltest</p>
+          </div>
+          
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
-              { value: '1€', label: 'Pro Los' },
-              { value: '100%', label: 'Transparent' },
-              { value: '24/7', label: 'Verfügbar' },
-              { value: '10%', label: 'Provision' },
-            ].map((stat, index) => (
-              <div key={index} className="text-center">
-                <div className="text-4xl font-bold text-[#c9a962] mb-2 font-mono">{stat.value}</div>
-                <div className="text-slate-400">{stat.label}</div>
+              { label: 'Teilnahmegebühr', value: '1,01 €' },
+              { label: 'Garantierte Credits', value: '1,00 €' },
+              { label: 'Plattformgebühr', value: '0,01 €' },
+              { label: 'Bonus-Chance', value: 'Inklusive' },
+            ].map((item, i) => (
+              <div key={i} className="text-center bg-white/5 rounded-2xl p-6">
+                <div className="text-3xl font-mono font-bold text-[#c9a962]">{item.value}</div>
+                <div className="text-slate-400 mt-2">{item.label}</div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Trust Section */}
+      {/* Important Info */}
       <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="text-3xl font-bold text-[#1e2a3a] mb-6">
-                Sicher & Transparent
-              </h2>
-              <div className="space-y-4">
-                {[
-                  { icon: Shield, text: 'Alle Losnummern öffentlich sichtbar' },
-                  { icon: Users, text: 'E-Mail-Verifizierung für alle Nutzer' },
-                  { icon: Trophy, text: 'Faire Gewinnziehung' },
-                ].map((item, i) => (
-                  <div key={i} className="flex items-center gap-4">
-                    <div className="w-10 h-10 bg-[#c9a962]/10 rounded-xl flex items-center justify-center">
-                      <item.icon className="w-5 h-5 text-[#c9a962]" />
-                    </div>
-                    <span className="text-slate-700">{item.text}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="bg-[#fafafa] rounded-2xl p-8 border border-slate-100">
-              <div className="text-center">
-                <div className="text-6xl font-bold text-[#c9a962] mb-2">0,90€</div>
-                <p className="text-slate-600">verdienst du pro verkauftem Los</p>
-                <p className="text-sm text-slate-500 mt-4">Nur 10% Plattformgebühr</p>
+        <div className="max-w-4xl mx-auto px-6">
+          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-8">
+            <div className="flex items-start gap-4">
+              <Info className="w-8 h-8 text-amber-600 flex-shrink-0" />
+              <div>
+                <h3 className="text-xl font-bold text-amber-900 mb-4">Wichtige Hinweise</h3>
+                <ul className="space-y-3 text-amber-800">
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" />
+                    <span><strong>Garantierter Wert:</strong> Bei jeder Teilnahme erhältst du 1,00 € in Digital Credits.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" />
+                    <span><strong>Mindestpreis:</strong> Kampagnen haben einen Mindestpreis. Wird dieser nicht erreicht, erfolgt eine Rückerstattung.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" />
+                    <span><strong>Bonus-Chance:</strong> Die Auswahl des Bonus-Gewinners ist ein zusätzlicher Vorteil, nicht der Hauptzweck.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" />
+                    <span><strong>Kein Glücksspiel:</strong> Du zahlst für einen digitalen Service, nicht für eine Gewinnchance.</span>
+                  </li>
+                </ul>
               </div>
             </div>
           </div>
@@ -245,18 +248,17 @@ export const LandingPage = () => {
       {/* CTA */}
       <section className="py-20 bg-gradient-to-br from-[#1e2a3a] to-[#2a3a4e]">
         <div className="max-w-4xl mx-auto px-6 text-center">
-          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-6">
-            Bereit für dein Glück?
+          <h2 className="text-3xl font-bold text-white mb-6">
+            Bereit für OneBid?
           </h2>
-          <p className="text-lg text-slate-400 mb-8">
-            Registriere dich jetzt und erhalte 10€ Startguthaben zum Testen!
+          <p className="text-slate-400 mb-8">
+            Registriere dich jetzt und erhalte 10€ Startguthaben.
           </p>
           {!user && (
             <Button 
               size="lg"
               onClick={() => navigate('/auth')}
               className="bg-[#c9a962] hover:bg-[#b8954f] text-white rounded-full px-10 py-6 text-lg font-bold"
-              data-testid="cta-register-button"
             >
               Kostenlos registrieren
               <ArrowRight className="w-5 h-5 ml-2" />
@@ -267,18 +269,26 @@ export const LandingPage = () => {
 
       {/* Footer */}
       <footer className="bg-[#1e2a3a] border-t border-slate-800 py-8">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex items-center gap-3">
-            <img 
-              src="https://customer-assets.emergentagent.com/job_auction-hub-45/artifacts/7crfo6ub_minimal-flat-app-icon-for-a-mobile-aucti_ayS6qKPCRfSorF25AKLl8g_3FFoC4dHSKyy15Y3XtynKA.jpeg"
-              alt="1EuroWunder Logo"
-              className="w-10 h-10 rounded-xl"
-            />
-            <span className="font-bold text-white">One<span className="text-[#c9a962]">Bid</span></span>
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+            <div className="flex items-center gap-3">
+              <img 
+                src="https://customer-assets.emergentagent.com/job_auction-hub-45/artifacts/7crfo6ub_minimal-flat-app-icon-for-a-mobile-aucti_ayS6qKPCRfSorF25AKLl8g_3FFoC4dHSKyy15Y3XtynKA.jpeg"
+                alt="OneBid Logo"
+                className="w-10 h-10 rounded-xl"
+              />
+              <span className="font-bold text-white">One<span className="text-[#c9a962]">Bid</span></span>
+            </div>
+            <p className="text-sm text-slate-500">
+              © 2025 OneBid. Digitale Kampagnen-Plattform. Kein Glücksspiel.
+            </p>
           </div>
-          <p className="text-sm text-slate-500">
-            © 2025 OneBid. Alle Rechte vorbehalten.
-          </p>
+          <div className="mt-4 pt-4 border-t border-slate-700 text-center">
+            <p className="text-xs text-slate-500">
+              OneBid ist eine digitale Serviceplattform nach österreichischem Recht. 
+              Die Bonus-Gewinnerauswahl ist ein zusätzlicher Vorteil und nicht der Hauptzweck der Dienstleistung.
+            </p>
+          </div>
         </div>
       </footer>
     </div>
