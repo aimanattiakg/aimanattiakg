@@ -26,31 +26,35 @@ code {
 
 @layer base {
     :root {
-        --background: 0 0% 100%;
-        --foreground: 222 47% 11%;
+        --background: 0 0% 98%;
+        --foreground: 220 40% 13%;
         --card: 0 0% 100%;
-        --card-foreground: 222 47% 11%;
+        --card-foreground: 220 40% 13%;
         --popover: 0 0% 100%;
-        --popover-foreground: 222 47% 11%;
-        --primary: 221 83% 53%;
+        --popover-foreground: 220 40% 13%;
+        --primary: 220 40% 18%;
         --primary-foreground: 0 0% 100%;
-        --secondary: 210 40% 96%;
-        --secondary-foreground: 222 47% 11%;
-        --muted: 210 40% 96%;
-        --muted-foreground: 215 16% 47%;
-        --accent: 24 95% 53%;
-        --accent-foreground: 0 0% 100%;
+        --secondary: 43 35% 55%;
+        --secondary-foreground: 220 40% 13%;
+        --muted: 220 20% 96%;
+        --muted-foreground: 220 15% 45%;
+        --accent: 43 45% 58%;
+        --accent-foreground: 220 40% 13%;
         --destructive: 0 84% 60%;
         --destructive-foreground: 0 0% 100%;
-        --border: 214 32% 91%;
-        --input: 214 32% 91%;
-        --ring: 221 83% 53%;
+        --border: 220 20% 90%;
+        --input: 220 20% 90%;
+        --ring: 220 40% 18%;
         --radius: 0.75rem;
-        --chart-1: 221 83% 53%;
-        --chart-2: 24 95% 53%;
+        --chart-1: 220 40% 18%;
+        --chart-2: 43 45% 58%;
         --chart-3: 160 84% 39%;
         --chart-4: 43 74% 66%;
         --chart-5: 27 87% 67%;
+        
+        /* Custom brand colors */
+        --navy: 220 40% 18%;
+        --gold: 43 45% 58%;
     }
 }
 
@@ -63,22 +67,39 @@ code {
     }
 }
 
+/* Brand Colors */
+.bg-navy {
+    background-color: #1e2a3a;
+}
+.text-navy {
+    color: #1e2a3a;
+}
+.bg-gold {
+    background-color: #c9a962;
+}
+.text-gold {
+    color: #c9a962;
+}
+.border-gold {
+    border-color: #c9a962;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
     width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-    background: #f1f5f9;
+    background: #f5f5f5;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
+    background: #c9a962;
     border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
+    background: #b8954f;
 }
 
 /* Ticket stub animation */
@@ -93,7 +114,7 @@ code {
 
 .ticket-stub {
     position: relative;
-    background: linear-gradient(90deg, #f8fafc 0%, #f1f5f9 50%, #f8fafc 100%);
+    background: linear-gradient(90deg, #f8f9fa 0%, #f0f1f2 50%, #f8f9fa 100%);
     background-size: 200% 100%;
 }
 
@@ -101,24 +122,13 @@ code {
     animation: ticket-shine 1.5s ease-in-out;
 }
 
-/* Perforated edge effect */
-.perforated-left {
-    mask-image: radial-gradient(circle at 0 50%, transparent 6px, black 6px);
-    -webkit-mask-image: radial-gradient(circle at 0 50%, transparent 6px, black 6px);
-}
-
-.perforated-right {
-    mask-image: radial-gradient(circle at 100% 50%, transparent 6px, black 6px);
-    -webkit-mask-image: radial-gradient(circle at 100% 50%, transparent 6px, black 6px);
-}
-
 /* Pulse animation for countdown */
 @keyframes pulse-glow {
     0%, 100% {
-        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4);
+        box-shadow: 0 0 0 0 rgba(201, 169, 98, 0.4);
     }
     50% {
-        box-shadow: 0 0 0 8px rgba(37, 99, 235, 0);
+        box-shadow: 0 0 0 8px rgba(201, 169, 98, 0);
     }
 }
 
@@ -155,6 +165,16 @@ code {
 
 .confetti {
     animation: confetti 3s ease-in-out forwards;
+}
+
+/* Gold gradient for special elements */
+.gold-gradient {
+    background: linear-gradient(135deg, #c9a962 0%, #d4b978 50%, #c9a962 100%);
+}
+
+/* Navy gradient */
+.navy-gradient {
+    background: linear-gradient(135deg, #1e2a3a 0%, #2a3a4e 100%);
 }
 
 @layer base {
