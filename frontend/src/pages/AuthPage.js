@@ -6,7 +6,8 @@ import { Label } from '../components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { toast } from 'sonner';
-import { Ticket, ArrowLeft } from 'lucide-react';
+import { Logo } from '../components/Logo';
+import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export const AuthPage = () => {
@@ -51,12 +52,12 @@ export const AuthPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-[#fafafa] flex flex-col">
       <div className="p-4">
         <Button 
           variant="ghost" 
           onClick={() => navigate('/')}
-          className="text-slate-600 hover:text-slate-900"
+          className="text-slate-600 hover:text-[#1e2a3a]"
           data-testid="back-button"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
@@ -65,19 +66,35 @@ export const AuthPage = () => {
       </div>
       
       <div className="flex-1 flex items-center justify-center p-6">
-        <Card className="w-full max-w-md shadow-xl border-0" data-testid="auth-card">
-          <CardHeader className="text-center space-y-2">
-            <div className="mx-auto w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mb-4">
-              <Ticket className="w-8 h-8 text-white" />
+        <Card className="w-full max-w-md shadow-xl border-0 bg-white" data-testid="auth-card">
+          <CardHeader className="text-center space-y-4">
+            <div className="flex justify-center">
+              <Logo size="large" showText={false} />
             </div>
-            <CardTitle className="text-2xl font-bold">1EuroWunder</CardTitle>
-            <CardDescription>Gewinne tolle Artikel für nur 1€!</CardDescription>
+            <div>
+              <CardTitle className="text-2xl font-bold text-[#1e2a3a]">
+                1Euro<span className="text-[#c9a962]">Wunder</span>
+              </CardTitle>
+              <CardDescription>Gewinne tolle Artikel für nur 1€!</CardDescription>
+            </div>
           </CardHeader>
           <CardContent>
             <Tabs defaultValue="login" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 mb-6">
-                <TabsTrigger value="login" data-testid="login-tab">Anmelden</TabsTrigger>
-                <TabsTrigger value="register" data-testid="register-tab">Registrieren</TabsTrigger>
+              <TabsList className="grid w-full grid-cols-2 mb-6 bg-[#1e2a3a]/5">
+                <TabsTrigger 
+                  value="login" 
+                  data-testid="login-tab"
+                  className="data-[state=active]:bg-[#1e2a3a] data-[state=active]:text-white"
+                >
+                  Anmelden
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="register" 
+                  data-testid="register-tab"
+                  className="data-[state=active]:bg-[#1e2a3a] data-[state=active]:text-white"
+                >
+                  Registrieren
+                </TabsTrigger>
               </TabsList>
               
               <TabsContent value="login">
@@ -92,7 +109,7 @@ export const AuthPage = () => {
                       onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
                       required
                       data-testid="login-email-input"
-                      className="h-12 bg-slate-50 focus:bg-white"
+                      className="h-12 bg-[#fafafa] focus:bg-white border-slate-200 focus:border-[#c9a962]"
                     />
                   </div>
                   <div className="space-y-2">
@@ -105,12 +122,12 @@ export const AuthPage = () => {
                       onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
                       required
                       data-testid="login-password-input"
-                      className="h-12 bg-slate-50 focus:bg-white"
+                      className="h-12 bg-[#fafafa] focus:bg-white border-slate-200 focus:border-[#c9a962]"
                     />
                   </div>
                   <Button 
                     type="submit" 
-                    className="w-full h-12 bg-blue-600 hover:bg-blue-700 rounded-full font-semibold"
+                    className="w-full h-12 bg-[#1e2a3a] hover:bg-[#2a3a4e] rounded-full font-semibold"
                     disabled={loading}
                     data-testid="login-submit-button"
                   >
@@ -131,7 +148,7 @@ export const AuthPage = () => {
                       onChange={(e) => setRegisterData({ ...registerData, name: e.target.value })}
                       required
                       data-testid="register-name-input"
-                      className="h-12 bg-slate-50 focus:bg-white"
+                      className="h-12 bg-[#fafafa] focus:bg-white border-slate-200 focus:border-[#c9a962]"
                     />
                   </div>
                   <div className="space-y-2">
@@ -144,7 +161,7 @@ export const AuthPage = () => {
                       onChange={(e) => setRegisterData({ ...registerData, email: e.target.value })}
                       required
                       data-testid="register-email-input"
-                      className="h-12 bg-slate-50 focus:bg-white"
+                      className="h-12 bg-[#fafafa] focus:bg-white border-slate-200 focus:border-[#c9a962]"
                     />
                   </div>
                   <div className="space-y-2">
@@ -157,12 +174,12 @@ export const AuthPage = () => {
                       onChange={(e) => setRegisterData({ ...registerData, password: e.target.value })}
                       required
                       data-testid="register-password-input"
-                      className="h-12 bg-slate-50 focus:bg-white"
+                      className="h-12 bg-[#fafafa] focus:bg-white border-slate-200 focus:border-[#c9a962]"
                     />
                   </div>
                   <Button 
                     type="submit" 
-                    className="w-full h-12 bg-blue-600 hover:bg-blue-700 rounded-full font-semibold"
+                    className="w-full h-12 bg-[#c9a962] hover:bg-[#b8954f] rounded-full font-semibold"
                     disabled={loading}
                     data-testid="register-submit-button"
                   >
