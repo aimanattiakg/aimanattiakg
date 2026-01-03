@@ -269,10 +269,11 @@ export const LandingPage = () => {
       <footer className="bg-[#1e2a3a] border-t border-slate-800 py-8">
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center relative">
-              <span className="text-2xl font-bold text-[#1e2a3a] leading-none">1</span>
-              <span className="text-sm font-bold text-[#c9a962] absolute bottom-1 right-1 leading-none">€</span>
-            </div>
+            <img 
+              src="https://customer-assets.emergentagent.com/job_auction-hub-45/artifacts/7crfo6ub_minimal-flat-app-icon-for-a-mobile-aucti_ayS6qKPCRfSorF25AKLl8g_3FFoC4dHSKyy15Y3XtynKA.jpeg"
+              alt="1EuroWunder Logo"
+              className="w-10 h-10 rounded-xl"
+            />
             <span className="font-bold text-white">1Euro<span className="text-[#c9a962]">Wunder</span></span>
           </div>
           <p className="text-sm text-slate-500">
